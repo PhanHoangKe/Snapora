@@ -1,0 +1,49 @@
+{
+  "id": "/",
+  "name": "Snapora — Online Photo Booth Studio",
+  "short_name": "Snapora",
+  "description": "Chụp, chỉnh và xuất ảnh trong một buồng chụp chạy ngay trên thiết bị của bạn.",
+  "lang": "vi",
+  "dir": "ltr",
+  "start_url": "/booth",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FBF6EE",
+  "theme_color": "#FBF6EE",
+  "categories": ["photo", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Chụp ảnh",
+      "short_name": "Chụp",
+      "url": "/booth",
+      "description": "Mở buồng chụp Snapora"
+    },
+    {
+      "name": "Kỷ niệm",
+      "short_name": "Kỷ niệm",
+      "url": "/memories",
+      "description": "Mở lại những dải ảnh đã lưu trên máy"
+    }
+  ]
+}

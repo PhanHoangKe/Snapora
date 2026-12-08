@@ -1,0 +1,30 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Kết quả kiểm thử
+test-results/
+playwright-report/
+blob-report/
+coverage/
+.pw-out/
+.pw-out-mobile/
+
+# Ảnh chụp màn hình dùng khi phát triển
+shots/
+
+# Log và file hệ điều hành
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Trình soạn thảo
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Thư mục tạm và dữ liệu công cụ, không phải mã nguồn
+.tmp/
+.workbuddy-ai/
