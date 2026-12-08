@@ -5,9 +5,11 @@
   "type": "module",
   "description": "Snapora - Online Photo Booth Studio",
   "scripts": {
-    "dev": "node server/index.ts",
-    "build": "tsc --noEmit && vite build",
-    "preview": "node server/index.ts --prod",
+    "dev": "npm run build:server && node build/server/index.js",
+    "build": "tsc --noEmit && vite build && npm run build:server",
+    "build:client": "vite build",
+    "build:server": "tsc -p tsconfig.server.json",
+    "preview": "npm run build:server && node build/server/index.js --prod",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -15,7 +17,7 @@
     "test:e2e:engine": "playwright test --config playwright.dev.config.ts",
     "test:all": "vitest run && playwright test",
     "dev:vite": "vite",
-    "start": "node server/index.ts --prod"
+    "start": "node build/server/index.js --prod"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.1",

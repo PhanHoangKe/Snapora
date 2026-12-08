@@ -32,9 +32,19 @@ function argValue(flag: string): string | undefined {
   return inline ? inline.slice(flag.length + 1) : undefined;
 }
 
-const PORT = Number(argValue('--port') ?? process.env.PORT ?? 5173);
-const HOST = argValue('--host') ?? process.env.HOST ?? '0.0.0.0';
 const PRODUCTION = process.env.NODE_ENV === 'production' || process.argv.includes('--prod');
+
+/**
+ * Cổng mặc định khi không ai chỉ định.
+ *
+ * Bản chạy thật dùng 3000 — đây là cổng mà mọi nền tảng triển khai (kể cả
+ * sandbox của công cụ publish) chờ để kiểm tra service đã sống chưa. Trước đây
+ * mặc định là 5173 cho cả hai chế độ, nên khi biến `PORT` không được bơm vào
+ * tiến trình, server nghe ở 5173 còn bộ kiểm tra dò 3000 và báo "không phản
+ * hồi" dù tiến trình vẫn khoẻ. Chế độ dev giữ 5173 như cũ.
+ */
+const PORT = Number(argValue('--port') ?? process.env.PORT ?? (PRODUCTION ? 3000 : 5173));
+const HOST = argValue('--host') ?? process.env.HOST ?? '0.0.0.0';
 const DIST = resolve(process.cwd(), 'dist');
 
 const MIME: Record<string, string> = {
@@ -667,9 +677,17 @@ if (!PRODUCTION) {
   });
 }
 
+// Bind hỏng (cổng bận, thiếu quyền) phải ồn ào — im lặng ở đây từng làm một
+// lần triển khai thất bại mà log không nói gì.
+httpServer.on('error', (error) => {
+  console.error(`Không mở được cổng ${HOST}:${PORT} — ${(error as Error).message}`);
+  process.exit(1);
+});
+
 httpServer.listen(PORT, HOST, () => {
   const label = PRODUCTION ? 'production build' : 'dev + HMR';
   console.log(`Snapora running on http://localhost:${PORT} (${label})`);
+  console.log(`  nghe trên ${HOST}:${PORT}`);
   console.log('Room signalling available at /rtc');
 });
 

@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-ssr/
+build/
 *.local
 
 # Kết quả kiểm thử
@@ -28,3 +29,7 @@ Thumbs.db
 # Thư mục tạm và dữ liệu công cụ, không phải mã nguồn
 .tmp/
 .workbuddy-ai/
+.workbuddy/
+
+# Dấu nhận diện app đã publish của công cụ, không phải mã nguồn
+.wbapp_*.genie

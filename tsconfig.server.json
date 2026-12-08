@@ -1,0 +1,21 @@
+{
+  "//": "Biên dịch riêng server + shared ra JavaScript chạy được trên mọi bản Node.",
+  "//2": "Vì sao cần: server/index.ts import trực tiếp tệp .ts, chỉ chạy được khi Node",
+  "//3": "có sẵn tính năng bóc kiểu (Node >= 22.18 bật mặc định). Môi trường chạy thật",
+  "//4": "có thể là Node 22.13, ở đó `node server/index.ts` ném ERR_UNKNOWN_FILE_EXTENSION.",
+  "//5": "Biên dịch trước thì không phụ thuộc vào tính năng thử nghiệm của Node nữa.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rootDir": ".",
+    "outDir": "build",
+    "skipLibCheck": true,
+    "noCheck": true,
+    "sourceMap": true,
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["server/**/*.ts", "shared/**/*.ts"],
+  "exclude": ["**/*.test.ts"]
+}
