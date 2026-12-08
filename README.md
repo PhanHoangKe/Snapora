@@ -93,14 +93,27 @@ npm run build
 npm run preview
 ```
 
-`npm run preview` phục vụ thư mục `dist` tại `http://localhost:5173` (cùng cổng với chế
-độ phát triển, nên không phải đổi địa chỉ quen thuộc).
+`npm run preview` phục vụ thư mục `dist` tại `http://localhost:3000`. Chế độ production
+dùng cổng 3000 chứ không phải 5173, vì đó là cổng mà các nền tảng hosting mặc định dò để
+biết service đã sống chưa. Chế độ phát triển vẫn giữ 5173.
 
 Đổi cổng hoặc địa chỉ khi cần:
 
 ```powershell
 npm run preview -- --port 4173 --host 127.0.0.1
 ```
+
+### Vì sao máy chủ được biên dịch trước khi chạy
+
+`npm run dev`, `npm run preview` và `npm start` đều chạy `build/server/index.js` chứ không
+chạy thẳng `server/index.ts`. Lý do: Node chỉ bóc kiểu TypeScript mặc định từ bản 22.18.
+Trên 22.13, `node server/index.ts` ném `ERR_UNKNOWN_FILE_EXTENSION` và tiến trình chết ngay
+— đúng thứ đã làm hỏng lần triển khai đầu tiên. Biên dịch trước (`tsconfig.server.json`,
+xuất ra `build/`) thì không phụ thuộc vào tính năng thử nghiệm nào của Node nữa.
+
+`tsconfig.server.json` cố tình đặt `noCheck: true`: nó chỉ lo *xuất* JavaScript, còn việc
+kiểm tra kiểu vẫn do `npm run typecheck` với `tsconfig.json` đầy đủ đảm nhiệm. Tách như vậy
+để tránh xung đột kiểu giữa `lib: DOM` (cần cho `shared/protocol.ts`) và kiểu của Vite.
 
 ---
 
@@ -110,8 +123,11 @@ npm run preview -- --port 4173 --host 127.0.0.1
 | --- | --- |
 | `npm run dev` | Máy chủ phát triển: giao diện + kênh tín hiệu phòng chụp |
 | `npm run dev:vite` | Chỉ Vite, không có phòng chụp nhóm |
-| `npm run build` | Kiểm tra kiểu TypeScript rồi build vào `dist/` |
-| `npm run preview` | Chạy bản build ở chế độ production |
+| `npm run build` | Kiểm tra kiểu TypeScript rồi build vào `dist/` và `build/` |
+| `npm run build:client` | Chỉ build giao diện vào `dist/` |
+| `npm run build:server` | Chỉ biên dịch máy chủ sang `build/` |
+| `npm run preview` | Build máy chủ rồi chạy bản production ở cổng 3000 |
+| `npm start` | Chạy bản production đã build sẵn (không build lại) |
 | `npm run typecheck` | Chỉ chạy `tsc --noEmit` |
 | `npm test` | 231 unit test (Vitest) |
 | `npm run test:e2e` | 49 lượt end-to-end bản production trên Chromium (desktop + Pixel 7) |
@@ -155,12 +171,12 @@ npm run build
 npm start
 ```
 
-`npm start` chạy `node server/index.ts --prod`, phục vụ `dist/` và mở kênh tín hiệu tại
-`/rtc` trên cùng cổng. Cấu hình bằng cờ hoặc biến môi trường:
+`npm start` chạy `node build/server/index.js --prod`, phục vụ `dist/` và mở kênh tín hiệu
+tại `/rtc` trên cùng cổng. Cấu hình bằng cờ hoặc biến môi trường:
 
 | Cờ | Biến môi trường | Mặc định |
 | --- | --- | --- |
-| `--port` | `PORT` | `5173` |
+| `--port` | `PORT` | `3000` ở production, `5173` ở dev |
 | `--host` | `HOST` | `0.0.0.0` |
 
 Máy chủ đã đặt sẵn các header bảo mật và CSP, đồng thời giới hạn kích thước mỗi khung
@@ -169,6 +185,25 @@ tín hiệu ở 64 KB — đủ cho SDP và ICE, không đủ để lén đẩy 
 CSP có `'wasm-unsafe-eval'` trong `script-src`. Directive này **chỉ** cho phép biên dịch
 WebAssembly (mô hình tách nền của chế độ studio), không mở đường cho `eval` của JavaScript.
 Nếu bạn tự đặt CSP ở proxy, đừng bỏ directive này, nếu không studio ảo sẽ không chạy.
+
+### 4c. Chạy trên một nền tảng hosting có proxy
+
+Snapora đang chạy thật trên một nền tảng như vậy, nên hai điều dưới đây đã được kiểm
+chứng chứ không phải phỏng đoán:
+
+1. **Cổng phải là 3000.** Nền tảng dò cổng 3000 để biết service đã sống. Nếu `PORT`
+   không được bơm vào tiến trình mà máy chủ lại mặc định 5173, bộ kiểm tra báo "không
+   phản hồi" trong khi tiến trình vẫn khoẻ mạnh. Đây chính là lỗi đã làm hỏng lần triển
+   khai đầu tiên; nay production mặc định 3000.
+2. **WebSocket đi qua proxy cần phiên của proxy.** Lần mở `/rtc` không kèm cookie phiên
+   bị proxy trả 403 trước khi tới được máy chủ. Trình duyệt tự gửi cookie đó sau khi mở
+   link chia sẻ một lần, nên không cần làm gì thêm — nhưng nếu bạn thử bằng `curl` hay
+   `wscat` thì phải tự mang cookie, đừng kết luận là kênh tín hiệu hỏng.
+
+Đã kiểm chứng trên bản chạy thật: trang chủ, `/booth`, `/studio`, `/together`, `/memories`
+đều trả 200 và render đủ; mô hình tách nền tải được; một phòng được tạo qua `wss://…/rtc`
+với `welcome` trả về và vòng `ping`/`pong` 63 ms; chụp đủ 4 khung bằng camera và mở được
+studio với dải ảnh đã chụp.
 
 ### Cấu hình TURN (khi triển khai trên Internet)
 
